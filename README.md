@@ -8,13 +8,12 @@ Open-Meteo API로 일본 주요 도시의 날씨를 수집해 S3에 저장하고
 
 ```mermaid
 flowchart LR
-    A[Open-Meteo API] --> B[Python ingest (로컬 또는 GitHub Actions)]
-    B --> C[S3 raw/weather/date=YYYY-MM-DD/]
-    C --> D[AWS Glue (JSON -> Parquet)]
-    D --> E[S3 processed/weather/date=YYYY-MM-DD/]
-    E --> F[Glue Data Catalog]
-    F --> G[Athena SQL]
-    G --> H[Redshift Serverless 단기 검증]
+    A[Open-Meteo API] --> B[Python Ingest]
+    B --> C[S3 Raw JSON]
+    C --> D[AWS Glue]
+    D --> E[S3 Parquet]
+    E --> F[Athena]
+    F --> G[Analysis Result]
 ```
 
 ## 왜 이 구조인가
