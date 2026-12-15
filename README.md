@@ -1,18 +1,20 @@
+Open-Meteo의 일본 날씨 데이터를 S3, Glue, Athena로 처리하는 서버리스 데이터 파이프라인입니다.
+
 # 일본 날씨 데이터 파이프라인
 
 Open-Meteo API로 일본 주요 도시의 날씨를 수집해 S3에 저장하고, AWS Glue로 Parquet 정제 후 Athena로 분석하는 작은 서버리스 데이터 파이프라인입니다. Redshift Serverless는 선택적으로 짧게 검증하는 용도로만 사용합니다.
 
 ## 아키텍처
 
-```text
-Open-Meteo API
-  -> Python ingest (로컬 또는 GitHub Actions)
-  -> S3 raw/weather/date=YYYY-MM-DD/
-  -> AWS Glue (JSON -> Parquet)
-  -> S3 processed/weather/date=YYYY-MM-DD/
-  -> Glue Data Catalog
-  -> Athena SQL
-  -> (선택) Redshift Serverless 단기 검증
+```mermaid
+flowchart LR
+    A[Open-Meteo API] --> B[Python ingest (로컬 또는 GitHub Actions)]
+    B --> C[S3 raw/weather/date=YYYY-MM-DD/]
+    C --> D[AWS Glue (JSON -> Parquet)]
+    D --> E[S3 processed/weather/date=YYYY-MM-DD/]
+    E --> F[Glue Data Catalog]
+    F --> G[Athena SQL]
+    G --> H[Redshift Serverless 단기 검증]
 ```
 
 ## 왜 이 구조인가
@@ -131,3 +133,29 @@ FORMAT AS PARQUET;
 - Great Expectations 또는 dbt tests로 데이터 품질 검사
 - CloudWatch 알람과 Slack 알림
 - Terraform으로 S3, Glue, Athena 인프라 코드화
+
+![Athena query result](docs/athena-result.png)
+
+| 도시 | 평균 최고기온 | 평균 최저기온 |
+|---|---:|---:|
+| Naha | 25.2 | 22.1 |
+| fukuoka | 16.7 | 13.0 |
+| hiroshima | 15.8 | 10.9 |
+| osaka | 15.3 | 10.3 |
+| tokyo | 12.4 | 7.5 |
+| sendai | 7.9 | 3.0 |
+| sapporo | -0.9 | -7.8 |
+|---|---:|---:|
+
+# Design Decisions
+
+- 원본 JSON은 재처리를 위해 그대로 보관
+- Parquet와 date 파티션으로 Athena 스캔 비용 절감
+- Redshift는 상시 운영 대신 단기 검증용으로만 사용
+- GitHub Actions는 OIDC로 액세스 키 없이 인증
+
+## Limitations
+
+- 도시 목록이 코드에 하드코딩되어 있음
+- 스키마 변경 감지와 데이터 품질 테스트가 없음
+- 현재는 수동 실행 또는 GitHub Actions 스케줄에 의존
