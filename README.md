@@ -144,7 +144,6 @@ FORMAT AS PARQUET;
 | tokyo | 12.4 | 7.5 |
 | sendai | 7.9 | 3.0 |
 | sapporo | -0.9 | -7.8 |
-|---|---:|---:|
 
 # Design Decisions
 
