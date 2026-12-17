@@ -157,3 +157,9 @@ FORMAT AS PARQUET;
 - 도시 목록이 코드에 하드코딩되어 있음
 - 스키마 변경 감지와 데이터 품질 테스트가 없음
 - 현재는 수동 실행 또는 GitHub Actions 스케줄에 의존
+
+## Authentication
+
+- 실습 환경에서 IAM OIDC provider 생성이 제한되어, GitHub Actions는
+S3 업로드 권한만 가진 전용 IAM 사용자의 액세스 키를 GitHub Secrets로 주입한다.
+- 운영 환경이라면 OIDC 기반 역할 assume으로 전환하는 것이 권장된다.
