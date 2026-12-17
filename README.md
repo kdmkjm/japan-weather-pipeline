@@ -163,3 +163,17 @@ FORMAT AS PARQUET;
 - 실습 환경에서 IAM OIDC provider 생성이 제한되어, GitHub Actions는
 S3 업로드 권한만 가진 전용 IAM 사용자의 액세스 키를 GitHub Secrets로 주입한다.
 - 운영 환경이라면 OIDC 기반 역할 assume으로 전환하는 것이 권장된다.
+
+## Automation
+
+GitHub Actions가 매일 00:00 UTC에 Open-Meteo 데이터를 수집해 S3에 업로드합니다.
+수동 실행은 Actions 탭에서 `Run workflow`로 가능합니다.
+
+![GitHub Actions success](docs/actions-success.png)
+
+## Limitations
+
+- IAM OIDC provider 생성이 제한된 실습 환경이라 GitHub Actions는
+  S3 업로드 전용 IAM 사용자의 액세스 키를 GitHub Secrets로 사용합니다.
+- 운영 환경에서는 OIDC 기반 역할 assume으로 전환해야 합니다.
+- 도시 목록과 수집 기간이 코드에 하드코딩되어 있습니다.
